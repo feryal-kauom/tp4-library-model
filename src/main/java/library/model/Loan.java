@@ -18,6 +18,7 @@ public class Loan {
         this.loanDate = loanDate;
         this.dueDate = loanDate.plusDays(14);
         member.registerLoan(this);
+        copy.registerLoan(this);
         copy.setCurrentLoan(this);
     }
 

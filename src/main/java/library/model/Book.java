@@ -13,22 +13,20 @@ public class Book {
     private final List<Copy> copies = new ArrayList<>();
     private final List<Reservation> reservations = new ArrayList<>();
 
-    public Book(String isbn, String title, int year, List<Author> authors) {
+    public Book(String isbn, String title, int year, Author firstAuthor) {
         if (isbn == null || isbn.isBlank()) {
             throw new IllegalArgumentException("isbn must not be blank");
         }
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title must not be blank");
         }
-        if (authors == null || authors.isEmpty()) {
-            throw new IllegalArgumentException("a book must have at least one author");
+        if (firstAuthor == null) {
+            throw new IllegalArgumentException("firstAuthor must not be null");
         }
         this.isbn = isbn;
         this.title = title;
         this.year = year;
-        for (Author a : authors) {
-            addAuthor(a);
-        }
+        addAuthor(firstAuthor);
     }
 
     public String getIsbn() {
@@ -82,13 +80,13 @@ public class Book {
         return reservations.isEmpty() ? null : reservations.get(0);
     }
 
-    public List<Copy> availableCopies() {
-        List<Copy> result = new ArrayList<>();
+    public int availableCopies() {
+        int count = 0;
         for (Copy c : copies) {
             if (c.isAvailable()) {
-                result.add(c);
+                count++;
             }
         }
-        return Collections.unmodifiableList(result);
+        return count;
     }
 }

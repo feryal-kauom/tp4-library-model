@@ -65,7 +65,7 @@ Member <|-- TeacherMember
 
 Member "1" <--> "0..*" Loan
 Member "1" <--> "0..*" Reservation
-Loan "1" <--> "1" Copy
+Copy "1" <--> "0..*" Loan
 Reservation "0..*" <--> "1" Book
 Book "1" <--> "0..*" Copy
 Book "1..*" <--> "1..*" Author

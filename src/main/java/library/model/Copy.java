@@ -1,10 +1,15 @@
 package library.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Copy {
     private final String inventoryNumber;
     private final Book book;
     private CopyStatus status = CopyStatus.AVAILABLE;
     private Loan currentLoan;
+    private final List<Loan> loans = new ArrayList<>();
 
     public Copy(String inventoryNumber, Book book) {
         if (inventoryNumber == null || inventoryNumber.isBlank()) {
@@ -38,7 +43,20 @@ public class Copy {
         return currentLoan;
     }
 
+    public List<Loan> getLoans() {
+        return Collections.unmodifiableList(loans);
+    }
+
+    void registerLoan(Loan loan) {
+        if (loan != null && !loans.contains(loan)) {
+            loans.add(loan);
+        }
+    }
+
     void setCurrentLoan(Loan loan) {
+        if (loan != null && currentLoan != null) {
+            throw new IllegalStateException("copy already has an active loan");
+        }
         this.currentLoan = loan;
         this.status = (loan == null) ? CopyStatus.AVAILABLE : CopyStatus.BORROWED;
     }

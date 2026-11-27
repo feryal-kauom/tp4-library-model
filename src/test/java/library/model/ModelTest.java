@@ -21,7 +21,7 @@ class ModelTest {
     @BeforeEach
     void setUp() {
         author = new Author("Author One");
-        book = new Book("ISBN-1", "Test Book", 2026, List.of(author));
+        book = new Book("ISBN-1", "Test Book", 2026, author);
         copy1 = new Copy("C1", book);
         copy2 = new Copy("C2", book);
         student = new StudentMember("S1", "Student", "s@u.dz", "L3");
@@ -42,6 +42,12 @@ class ModelTest {
     }
 
     @Test
+    void newCopyEmptyLoanHistory() {
+        Copy c = new Copy("C4", book);
+        assertTrue(c.getLoans().isEmpty());
+    }
+
+    @Test
     void borrowingCreatesLoanRegisteredBoth() {
         Loan loan = student.borrow(copy1, DAY);
         assertNotNull(loan);
@@ -50,6 +56,42 @@ class ModelTest {
         assertEquals(student, loan.getMember());
         assertEquals(CopyStatus.BORROWED, copy1.getStatus());
         assertEquals(loan, copy1.getCurrentLoan());
+        assertTrue(copy1.getLoans().contains(loan));
+    }
+
+    @Test
+    void firstBorrowingAddsOneLoanToCopyHistory() {
+        student.borrow(copy1, DAY);
+        assertEquals(1, copy1.getLoans().size());
+    }
+
+    @Test
+    void secondBorrowingAfterClosingAddsSecondLoan() {
+        Loan l1 = student.borrow(copy1, DAY);
+        l1.close(DAY.plusDays(5));
+        Loan l2 = student.borrow(copy1, DAY.plusDays(6));
+        assertEquals(2, copy1.getLoans().size());
+        assertTrue(copy1.getLoans().contains(l1));
+        assertTrue(copy1.getLoans().contains(l2));
+    }
+
+    @Test
+    void closingLoanDoesNotRemoveFromHistory() {
+        Loan loan = student.borrow(copy1, DAY);
+        loan.close(DAY.plusDays(5));
+        assertTrue(copy1.getLoans().contains(loan));
+    }
+
+    @Test
+    void copyLoansUnmodifiable() {
+        assertThrows(UnsupportedOperationException.class, () -> copy1.getLoans().add(null));
+    }
+
+    @Test
+    void copyCannotHaveTwoActiveLoans() {
+        student.borrow(copy1, DAY);
+        StudentMember other = new StudentMember("S2", "Other", "o@u.dz", "L3");
+        assertThrows(IllegalStateException.class, () -> other.borrow(copy1, DAY));
     }
 
     @Test
@@ -134,8 +176,23 @@ class ModelTest {
 
     @Test
     void bookCannotBeCreatedWithoutAuthor() {
-        assertThrows(IllegalArgumentException.class, () -> new Book("X", "T", 2026, List.of()));
         assertThrows(IllegalArgumentException.class, () -> new Book("X", "T", 2026, null));
+    }
+
+    @Test
+    void bookConstructionRegistersFirstAuthorBidirectionally() {
+        Author a = new Author("A2");
+        Book b = new Book("Y", "T2", 2026, a);
+        assertTrue(b.getAuthors().contains(a));
+        assertTrue(a.getBooks().contains(b));
+    }
+
+    @Test
+    void additionalAuthorsCanBeAdded() {
+        Author a2 = new Author("A3");
+        book.addAuthor(a2);
+        assertTrue(book.getAuthors().contains(a2));
+        assertTrue(a2.getBooks().contains(book));
     }
 
     @Test
@@ -158,6 +215,20 @@ class ModelTest {
         Loan loan = student.borrow(copy1, DAY);
         loan.close(DAY.plusDays(1));
         assertThrows(IllegalStateException.class, () -> loan.close(DAY.plusDays(2)));
+    }
+
+    @Test
+    void availableCopiesReturnsInt() {
+        assertEquals(2, book.availableCopies());
+        student.borrow(copy1, DAY);
+        assertEquals(1, book.availableCopies());
+    }
+
+    @Test
+    void availableCopiesReturnsZeroWhenAllBorrowed() {
+        student.borrow(copy1, DAY);
+        student.borrow(copy2, DAY);
+        assertEquals(0, book.availableCopies());
     }
 
     @Test

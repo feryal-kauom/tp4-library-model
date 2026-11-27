@@ -1,8 +1,8 @@
 @startuml object-diagram
 object "book1 : Book" as book1 {
-  isbn = "ISBN-1"
-  title = "Test Book"
-  year = 2026
+  isbn = "978-0-00-000001-1"
+  title = "Software Engineering"
+  year = 2016
 }
 
 object "author1 : Author" as author1 {
@@ -14,23 +14,21 @@ object "author2 : Author" as author2 {
 }
 
 object "copy1 : Copy" as copy1 {
-  inventoryNumber = "C1"
+  inventoryNumber = "C-001"
   status = BORROWED
 }
 
 object "copy2 : Copy" as copy2 {
-  inventoryNumber = "C2"
+  inventoryNumber = "C-002"
   status = BORROWED
 }
 
 object "student1 : StudentMember" as student1 {
-  memberNumber = "S1"
-  name = "Student"
+  memberNumber = "M-01"
 }
 
 object "teacher1 : TeacherMember" as teacher1 {
-  memberNumber = "T1"
-  name = "Teacher"
+  memberNumber = "T-01"
 }
 
 object "loan1 : Loan" as loan1 {

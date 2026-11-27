@@ -6,7 +6,7 @@ Restricting the Loan constructor prevents arbitrary creation of loans that bypas
 
 ## b) How can the Book–Author minimum multiplicity be guaranteed at construction time? Which other multiplicity constraints cannot be guaranteed solely by constructors?
 
-The Book constructor rejects null/empty author collections, enforcing at least one author at creation. Other constraints (e.g., Copy belongs to exactly one Book, Loan belongs to one Member) are maintained by registration logic and object references, not constructors alone; deletion/multiplicity over time requires runtime checks.
+A Book must have at least one Author. This minimum can be enforced by the Book constructor by requiring a non-null first Author. The Author-side multiplicity cannot be guaranteed by the Book constructor alone: an Author object can exist without being associated with any Book. Constructor-level guarantees ensure initial consistency, while association consistency over time is maintained by the model methods (addAuthor, registerCopy, etc.).
 
 ## c) Why should collection getters return unmodifiable views?
 
