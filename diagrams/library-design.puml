@@ -1,0 +1,73 @@
+@startuml library-design
+skinparam classAttributeIconSize 0
+
+enum CopyStatus {
+  AVAILABLE
+  BORROWED
+  LOST
+}
+
+abstract class Member {
+  - memberNumber : String
+  - name : String
+  - email : String
+  + maxLoans() : int
+  + canBorrow() : boolean
+  + borrow(copy : Copy, date : LocalDate) : Loan
+  + reserve(book : Book, date : LocalDate) : Reservation
+}
+
+class StudentMember {
+  - level : String
+  + maxLoans() : int
+}
+
+class TeacherMember {
+  - department : String
+  + maxLoans() : int
+}
+
+class Loan {
+  - loanDate : LocalDate
+  - dueDate : LocalDate
+  - returnDate : LocalDate [0..1]
+  + isLate(today : LocalDate) : boolean
+  + close(date : LocalDate) : void
+}
+
+class Reservation {
+  - date : LocalDate
+}
+
+class Copy {
+  - inventoryNumber : String
+  - status : CopyStatus
+  + isAvailable() : boolean
+  + getCurrentLoan() : Loan
+  + markLost() : void
+}
+
+class Book {
+  - isbn : String
+  - title : String
+  - year : int
+  + addAuthor(author : Author) : void
+  + firstReservation() : Reservation
+  + availableCopies() : List<Copy>
+}
+
+class Author {
+  - name : String
+}
+
+Member <|-- StudentMember
+Member <|-- TeacherMember
+
+Member "1" <--> "0..*" Loan
+Member "1" <--> "0..*" Reservation
+Loan "1" <--> "1" Copy
+Reservation "0..*" <--> "1" Book
+Book "1" <--> "0..*" Copy
+Book "1..*" <--> "1..*" Author
+
+@enduml

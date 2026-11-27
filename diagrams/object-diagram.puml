@@ -1,0 +1,60 @@
+@startuml object-diagram
+object "book1 : Book" as book1 {
+  isbn = "ISBN-1"
+  title = "Test Book"
+  year = 2026
+}
+
+object "author1 : Author" as author1 {
+  name = "Author One"
+}
+
+object "author2 : Author" as author2 {
+  name = "Author Two"
+}
+
+object "copy1 : Copy" as copy1 {
+  inventoryNumber = "C1"
+  status = BORROWED
+}
+
+object "copy2 : Copy" as copy2 {
+  inventoryNumber = "C2"
+  status = BORROWED
+}
+
+object "student1 : StudentMember" as student1 {
+  memberNumber = "S1"
+  name = "Student"
+}
+
+object "teacher1 : TeacherMember" as teacher1 {
+  memberNumber = "T1"
+  name = "Teacher"
+}
+
+object "loan1 : Loan" as loan1 {
+  loanDate = 2026-10-01
+  dueDate = 2026-10-15
+}
+
+object "loan2 : Loan" as loan2 {
+  loanDate = 2026-10-01
+  dueDate = 2026-10-15
+}
+
+object "reservation1 : Reservation" as reservation1 {
+  date = 2026-10-02
+}
+
+book1 -- author1
+book1 -- author2
+book1 -- copy1
+book1 -- copy2
+student1 -- loan1
+student1 -- loan2
+loan1 -- copy1
+loan2 -- copy2
+teacher1 -- reservation1
+reservation1 -- book1
+@enduml
