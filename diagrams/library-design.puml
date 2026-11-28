@@ -44,6 +44,7 @@ class Copy {
   - status : CopyStatus
   + isAvailable() : boolean
   + getCurrentLoan() : Loan
+  + getLoans() : List<Loan>
   + markLost() : void
 }
 
@@ -53,7 +54,7 @@ class Book {
   - year : int
   + addAuthor(author : Author) : void
   + firstReservation() : Reservation
-  + availableCopies() : List<Copy>
+  + availableCopies() : int
 }
 
 class Author {
